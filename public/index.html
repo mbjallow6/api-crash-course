@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Learning Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        button.secondary:hover {
+            background: #e0e0e0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .output {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .status.loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .code-label {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #0c5aa0;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 API Learning Project</h1>
+        <p class="subtitle">Learn how APIs work by fetching real jokes</p>
+
+        <div class="button-group">
+            <button onclick="getRandomJoke()">Get Random Joke</button>
+            <button class="secondary" onclick="getGeneralJokes()">Get General Jokes (5)</button>
+            <button class="secondary" onclick="getProgrammingJokes()">Get Programming Jokes (5)</button>
+            <button class="secondary" onclick="checkHealth()">Check Server Health</button>
+        </div>
+
+        <div class="output" id="output">
+            Click a button above to fetch data from the API...
+        </div>
+
+        <div class="info-box">
+            <strong>💡 Learning Tips:</strong>
+            Open your browser's Developer Tools (F12 → Network tab) to see:
+            <br>• HTTP Request headers
+            <br>• Response status codes
+            <br>• JSON data format
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+
+        // ============================================
+        // HELPER FUNCTION: Log to Output
+        // ============================================
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const statusClass = {
+                'info': 'loading',
+                'success': 'success',
+                'error': 'error'
+            }[type] || 'loading';
+
+            output.innerHTML = `<span class="status ${statusClass}">${type.toUpperCase()}</span>\n[${timestamp}] ${message}\n${output.innerText.slice(0, 500)}`;
+        }
+
+        // ============================================
+        // FUNCTION 1: Get Random Joke
+        // ============================================
+        async function getRandomJoke() {
+            output.innerText = 'Loading...';
+            log('Fetching random joke from /api/joke...', 'info');
+
+            try {
+                const response = await fetch('/api/joke');
+                
+                log(`Status: ${response.status} ${response.statusText}`, 'info');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                const output_text = `✅ Success!\n\nJoke ID: ${data.id}\nSetup: ${data.setup}\nPunchline: ${data.punchline}\n\n📍 Full Response:\n${JSON.stringify(data, null, 2)}`;
+                
+                output.innerText = output_text;
+                log('Joke received successfully!', 'success');
+
+            } catch (error) {
+                output.innerText = `❌ Error: ${error.message}\n\nMake sure the server is running at http://localhost:3000`;
+                log(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // ============================================
+        // FUNCTION 2: Get General Jokes
+        // ============================================
+        async function getGeneralJokes() {
+            output.innerText = 'Loading...';
+            log('Fetching 5 general jokes from /api/jokes/type/general...', 'info');
+
+            try {
+                const response = await fetch('/api/jokes/type/general');
+                
+                log(`Status: ${response.status} ${response.statusText}`, 'info');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                let output_text = `✅ Received ${data.length} jokes!\n\n`;
+                data.forEach((joke, index) => {
+                    output_text += `[${index + 1}] ${joke.setup}\n    → ${joke.punchline}\n\n`;
+                });
+                output_text += `📍 Full Response:\n${JSON.stringify(data, null, 2)}`;
+                
+                output.innerText = output_text;
+                log('Jokes received successfully!', 'success');
+
+            } catch (error) {
+                output.innerText = `❌ Error: ${error.message}`;
+                log(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // ============================================
+        // FUNCTION 3: Get Programming Jokes
+        // ============================================
+        async function getProgrammingJokes() {
+            output.innerText = 'Loading...';
+            log('Fetching 5 programming jokes from /api/jokes/type/programming...', 'info');
+
+            try {
+                const response = await fetch('/api/jokes/type/programming');
+                
+                log(`Status: ${response.status} ${response.statusText}`, 'info');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                let output_text = `✅ Received ${data.length} jokes!\n\n`;
+                data.forEach((joke, index) => {
+                    output_text += `[${index + 1}] ${joke.setup}\n    → ${joke.punchline}\n\n`;
+                });
+                output_text += `📍 Full Response:\n${JSON.stringify(data, null, 2)}`;
+                
+                output.innerText = output_text;
+                log('Jokes received successfully!', 'success');
+
+            } catch (error) {
+                output.innerText = `❌ Error: ${error.message}`;
+                log(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // ============================================
+        // FUNCTION 4: Health Check
+        // ============================================
+        async function checkHealth() {
+            output.innerText = 'Loading...';
+            log('Checking server health at /api/health...', 'info');
+
+            try {
+                const response = await fetch('/api/health');
+                
+                log(`Status: ${response.status} ${response.statusText}`, 'info');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                const output_text = `✅ Server is Healthy!\n\nStatus: ${data.status}\nMessage: ${data.message}\nTime: ${data.timestamp}\n\n📍 Full Response:\n${JSON.stringify(data, null, 2)}`;
+                
+                output.innerText = output_text;
+                log('Health check passed!', 'success');
+
+            } catch (error) {
+                output.innerText = `❌ Error: ${error.message}`;
+                log(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Log initial message
+        log('Ready to fetch data!', 'success');
+    </script>
+</body>
+</html>
